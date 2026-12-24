@@ -1,0 +1,10 @@
+dist/
+site.tar.gz
+
+static/
+worker/index.js
+
+.openai/
+.env*
+node_modules/
+.DS_Store

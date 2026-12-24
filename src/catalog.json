@@ -1,0 +1,520 @@
+{
+  "taglines": {
+    "reason": "Cloud infrastructure for AI agents",
+    "orca-aerospace": "Autonomous navigation for satellites",
+    "gradon": "Software for architecture and construction",
+    "dualizer": "Physics simulation for manufacturing",
+    "epsilab-com": "Real-world tasks for reinforcement learning",
+    "preload": "Motion data for surgical robotics",
+    "hillstar": "Power procurement for utilities",
+    "rhem-labs": "Robots for in-home care",
+    "verdun": "AI monitoring for security cameras",
+    "spine": "Payroll and employee benefits",
+    "covera": "Faster insurance quotes for brokers",
+    "streamline-systems": "Satellite navigation beyond GPS",
+    "avout": "Financing for GPU infrastructure",
+    "the-subvocal-company": "Speech interfaces that work in silence",
+    "horizontal": "AI agents for factory operations",
+    "voyager": "Open tools for AI video creation",
+    "jinko": "Travel booking APIs",
+    "helios-intelligence": "At-home blood testing",
+    "kairox-systems": "Drones that fly and swim",
+    "mantle-machines": "Maintenance for industrial robots",
+    "gatherhq": "AI research for sales teams",
+    "crustdata": "Real-time company and people data",
+    "resend": "Email infrastructure for developers",
+    "mem0": "Memory for AI agents",
+    "browser-use": "Browser automation for AI agents",
+    "firecrawl": "Web data for AI applications"
+  },
+  "roles": {
+    "f25": [
+      "$110K–$200K",
+      "New grads OK",
+      "0.20%–1.00%",
+      "US citizen/visa only"
+    ],
+    "f44": [
+      "$80K–$130K",
+      "3+ years",
+      "0.30%–0.80%",
+      "US citizenship/visa not required"
+    ],
+    "f43": [
+      "",
+      "3+ years",
+      "0.30%–0.80%",
+      "US citizen/visa only"
+    ],
+    "f5": [
+      "$130K–$200K",
+      "New grads OK",
+      "0.50%–1.50%",
+      "US citizen/visa only"
+    ],
+    "f45": [
+      "$130K–$200K",
+      "3+ years",
+      "0.25%–1.00%",
+      "US citizen/visa only"
+    ],
+    "f23": [
+      "$135K–$195K",
+      "6+ years",
+      "0.25%–1.00%",
+      "US citizen/visa only"
+    ],
+    "f34": [
+      "",
+      "New grads OK",
+      "0.50%–2.00%",
+      "US citizenship/visa not required"
+    ],
+    "f35": [
+      "",
+      "",
+      "",
+      "US citizenship/visa not required"
+    ],
+    "f48": [
+      "$100K",
+      "New grads OK",
+      "2.50%",
+      "US citizen/visa only"
+    ],
+    "f47": [
+      "$100K",
+      "New grads OK",
+      "2.50%",
+      "US citizen/visa only"
+    ],
+    "f33": [
+      "$60K–$70K",
+      "1+ years",
+      "",
+      "US citizen/visa only"
+    ],
+    "f26": [
+      "$150K–$175K",
+      "3+ years",
+      "0.50%–1.00%",
+      "US citizen/visa only"
+    ],
+    "f49": [
+      "$170K–$210K",
+      "3+ years",
+      "1.00%–1.50%",
+      "US citizen/visa only"
+    ],
+    "f27": [
+      "$170K–$230K",
+      "3+ years",
+      "1.50%–2.50%",
+      "US citizen/visa only"
+    ],
+    "f10": [
+      "$150K–$250K",
+      "3+ years",
+      "1.00%–2.00%",
+      "Will sponsor"
+    ],
+    "f29": [
+      "$70K–$200K",
+      "1+ years",
+      "",
+      "Will sponsor"
+    ],
+    "f51": [
+      "$90K–$110K CAD",
+      "3+ years",
+      "0.20%–0.50%",
+      "US citizen/visa only"
+    ],
+    "f50": [
+      "$100K–$120K CAD",
+      "3+ years",
+      "0.20%–0.50%",
+      "US citizen/visa only"
+    ],
+    "f28": [
+      "$60K–$70K",
+      "New grads OK",
+      "0.10%–0.20%",
+      "US citizen/visa only"
+    ],
+    "f36": [
+      "",
+      "3+ years",
+      "0.50%–2.00%",
+      "US citizen/visa only"
+    ],
+    "f2": [
+      "$160K–$240K",
+      "3+ years",
+      "0.50%–2.00%",
+      "US citizen/visa only"
+    ],
+    "f1": [
+      "$160K–$240K",
+      "1+ years",
+      "0.25%–1.50%",
+      "US citizen/visa only"
+    ],
+    "f0": [
+      "$160K–$240K",
+      "1+ years",
+      "0.25%–1.00%",
+      "US citizen/visa only"
+    ],
+    "f41": [
+      "",
+      "New grads OK",
+      "",
+      "US citizenship/visa not required"
+    ],
+    "f40": [
+      "",
+      "New grads OK",
+      "",
+      "US citizenship/visa not required"
+    ],
+    "f3": [
+      "$160K–$240K",
+      "3+ years",
+      "0.50%–2.00%",
+      "US citizen/visa only"
+    ],
+    "f12": [
+      "$105K–$145K",
+      "1+ years",
+      "0.50%–1.00%",
+      "Will sponsor"
+    ],
+    "f11": [
+      "$150K–$250K",
+      "3+ years",
+      "1.00%–2.00%",
+      "Will sponsor"
+    ],
+    "f22": [
+      "$150K–$225K",
+      "2+ years",
+      "0.25%–1.50%",
+      "US citizenship/visa not required"
+    ],
+    "f21": [
+      "$150K–$225K",
+      "2+ years",
+      "0.25%–1.50%",
+      "US citizenship/visa not required"
+    ],
+    "f20": [
+      "$150K–$225K",
+      "2+ years",
+      "0.25%–1.50%",
+      "US citizenship/visa not required"
+    ],
+    "f19": [
+      "$150K–$225K",
+      "2+ years",
+      "0.25%–1.50%",
+      "US citizenship/visa not required"
+    ],
+    "f18": [
+      "$100K–$150K",
+      "1+ years",
+      "0.10%–0.50%",
+      "US citizenship/visa not required"
+    ],
+    "f17": [
+      "$100K–$150K",
+      "1+ years",
+      "0.10%–0.50%",
+      "US citizenship/visa not required"
+    ],
+    "f16": [
+      "$150K–$225K",
+      "New grads OK",
+      "0.25%–1.50%",
+      "US citizenship/visa not required"
+    ],
+    "f15": [
+      "$150K–$225K",
+      "2+ years",
+      "0.25%–1.50%",
+      "US citizenship/visa not required"
+    ],
+    "f14": [
+      "$150K–$225K",
+      "2+ years",
+      "0.25%–1.50%",
+      "US citizenship/visa not required"
+    ],
+    "f13": [
+      "$50–$80/hr",
+      "",
+      "",
+      "US citizenship/visa not required"
+    ],
+    "f8": [
+      "$125K–$175K",
+      "3+ years",
+      "0.10%–1.00%",
+      "US citizen/visa only"
+    ],
+    "f7": [
+      "$125K–$175K",
+      "3+ years",
+      "0.10%–1.00%",
+      "US citizen/visa only"
+    ],
+    "f6": [
+      "$200K–$400K",
+      "3+ years",
+      "0.50%–5.00%",
+      "US citizen/visa only"
+    ],
+    "f30": [
+      "$70K–$140K",
+      "New grads OK",
+      "",
+      "Will sponsor"
+    ],
+    "f42": [
+      "$100K–$160K",
+      "1+ years",
+      "",
+      "US citizen/visa only"
+    ],
+    "f4": [
+      "$100K–$200K",
+      "1+ years"
+    ],
+    "f9": [
+      "$50–$100/hr",
+      "3+ years"
+    ],
+    "f24": [
+      "$60K–$80K",
+      "3+ years"
+    ],
+    "f31": [
+      "$100K–$220K",
+      "3+ years"
+    ],
+    "f32": [
+      "$100K–$240K",
+      "3+ years"
+    ],
+    "f37": [
+      "$125K–$200K",
+      "3+ years"
+    ],
+    "f38": [
+      "$150K–$250K",
+      "6+ years"
+    ],
+    "f39": [
+      "$150K–$200K",
+      "3+ years"
+    ],
+    "f46": [
+      "$100K–$250K",
+      "3+ years"
+    ],
+    "f52": [
+      "$80K–$160K",
+      "New grads OK"
+    ],
+    "s0": [
+      "$150K–$300K"
+    ],
+    "s1": [
+      "$8K–$14K/mo"
+    ],
+    "s2": [
+      "₹7M–₹18.5M"
+    ],
+    "s3": [
+      "$150K–$300K"
+    ],
+    "s4": [
+      "$4K–$8K/mo"
+    ],
+    "s5": [
+      "$150K–$200K"
+    ],
+    "s6": [
+      "$140K–$200K"
+    ],
+    "s7": [
+      "$200K–$250K"
+    ]
+  },
+  "skills": {
+    "f1": [
+      "CSS",
+      "HTML",
+      "React",
+      "TypeScript"
+    ],
+    "f2": [
+      "Python",
+      "TypeScript",
+      "Linux",
+      "Docker"
+    ],
+    "f3": [
+      "Kubernetes",
+      "PostgreSQL",
+      "Rust"
+    ],
+    "f7": [
+      "Software architecture"
+    ],
+    "f8": [
+      "Software architecture"
+    ],
+    "f19": [
+      "Python"
+    ],
+    "f20": [
+      "C",
+      "PCB design"
+    ],
+    "f21": [
+      "Python"
+    ],
+    "f22": [
+      "Python",
+      "Machine learning"
+    ],
+    "f26": [
+      "AWS"
+    ],
+    "f27": [
+      "Python",
+      "PyTorch",
+      "Deep learning"
+    ],
+    "f40": [
+      "PostgreSQL"
+    ],
+    "f41": [
+      "PostgreSQL"
+    ],
+    "f47": [
+      "C++",
+      "Python"
+    ],
+    "f48": [
+      "CAD",
+      "Prototyping"
+    ],
+    "f49": [
+      "PostgreSQL",
+      "Python",
+      "React"
+    ]
+  },
+  "descriptions": [
+    "Create video that shows how developers use Reason’s cloud to run AI agents.",
+    "Combine engineering and go-to-market work for Reason’s developer platform.",
+    "Evaluate how AI agents perform on tasks in cloud environments.",
+    "Work on the infrastructure that runs and isolates agent workloads.",
+    "Develop flight software for satellites that make decisions on board.",
+    "Work directly with architecture and construction firms to deploy Gradon’s software.",
+    "Lead new applications of simulation technology in manufacturing.",
+    "Develop the simulation software that models manufacturing processes.",
+    "Work with customers to bring process simulations into production workflows.",
+    "Bring subject expertise to the tasks Epsilab uses to train AI systems.",
+    "Build software for creating and running reinforcement learning tasks.",
+    "Research how models learn from realistic tasks and feedback.",
+    "Coordinate technical projects that turn domain knowledge into training tasks.",
+    "Apply across Preload’s teams for summer 2027. The listing covers several possible projects.",
+    "Coordinate clinical research involving surgical procedures and motion data.",
+    "Design the wearable components of Preload’s surgical data collection system.",
+    "Propose a project or role that would help Preload build surgical robots.",
+    "Support data collection in the field and the operations behind it.",
+    "Work on collecting surgical data in clinical settings.",
+    "Develop the platform for handling data from surgical procedures and wearable sensors.",
+    "Build the sensors that capture movement during surgery.",
+    "Research how robots can learn actions from demonstrations.",
+    "Analyze biosignals and develop models from data collected during surgery.",
+    "Build software for utilities that buy and manage power.",
+    "Support the founders and operations of Hillstar on a part-time basis.",
+    "Work on autonomous behavior for humanoid robots designed for care settings.",
+    "Build backend systems for a platform that monitors security video.",
+    "Develop computer vision models to interpret security camera footage.",
+    "Run content and events for Verdun’s security technology business.",
+    "Develop customer relationships for Spine’s benefits and payroll software.",
+    "Combine AI tools with the day-to-day operation of benefits and payroll services.",
+    "Advise clients on health insurance and employee benefits.",
+    "Grow Spine’s community and reach prospective customers.",
+    "Develop new business in the US for Covera’s insurance quoting software.",
+    "Join the early engineering team working on alternatives to GPS.",
+    "Analyze financing for GPU compute projects during an 8–12 week remote internship.",
+    "Lead manufacturing for a wearable speech interface.",
+    "Lead hardware development for a device that detects silent speech.",
+    "Lead sensing work for a wearable interface that reads speech signals.",
+    "Lead machine learning for interpreting silent speech.",
+    "Deploy AI agents alongside the teams that operate factories.",
+    "Develop the core platform behind Horizontal’s factory agents.",
+    "Build partnerships and reach new creators for Voyager’s video tools.",
+    "Apply data science to travel search and booking.",
+    "Help build the APIs that connect applications to travel inventory.",
+    "Work with the founders on operations for an at-home diagnostics company.",
+    "Help build the technology behind Helios’s at-home blood testing service.",
+    "Develop autonomous behavior for drones that travel in air and water.",
+    "Work on the marine engineering of drones that can fly and swim.",
+    "Build software for teams maintaining robots and industrial equipment.",
+    "Help sales teams use Gather’s research tools and manage customer relationships.",
+    "Research markets and companies for sales teams using Gather.",
+    "Grow adoption of Gather’s research tools among sales teams."
+  ],
+  "comparison": [
+    "Link records that refer to the same company or person across datasets.",
+    "A summer 2026 internship in machine learning for company and people data.",
+    "Develop machine learning systems for Crustdata’s datasets from Bengaluru.",
+    "Develop machine learning systems for Crustdata’s datasets.",
+    "A summer 2026 engineering internship focused on customer deployments.",
+    "Help customers integrate Crustdata’s APIs into their own products.",
+    "Build the platform behind Crustdata’s company and people datasets.",
+    "Develop products that make business data accessible to customers.",
+    "General legal work at a company that provides web data to AI applications.",
+    "Lead revenue operations for Firecrawl’s web data business.",
+    "Manage a program for creators producing content about Firecrawl.",
+    "Build partnerships with AI labs and teams developing agents.",
+    "Work on security across Firecrawl’s web data platform.",
+    "Manage partnerships for Firecrawl’s Alexandria initiative.",
+    "Help teams adopt AI in their everyday work at Firecrawl.",
+    "Lead the legal function at Firecrawl.",
+    "Handle commercial legal matters for Firecrawl’s business.",
+    "Combine software engineering and legal work at Firecrawl.",
+    "Evaluate how well Firecrawl’s technology extracts information from the web.",
+    "Develop new business with technical teams that use web data.",
+    "Work directly with customers on deploying Firecrawl’s web data tools.",
+    "Join the early engineering team building browser automation. This opening specifies former YC founders.",
+    "Help customers deploy AI agents that use web browsers.",
+    "Develop infrastructure for running browser agents.",
+    "Build software that enables AI agents to operate a browser.",
+    "This listing refers to a summer 2026 engineering internship on the browser automation team.",
+    "Develop the backend services for Resend’s email platform.",
+    "Develop the backend services for Resend’s email platform.",
+    "Build data systems for an email infrastructure provider.",
+    "Build data systems for an email infrastructure provider.",
+    "Work on the platform that runs Resend’s email services.",
+    "Work on the platform that runs Resend’s email services.",
+    "Help secure the infrastructure behind Resend’s email APIs.",
+    "Help secure the infrastructure behind Resend’s email APIs.",
+    "Build software for developers who send email through Resend.",
+    "Build software for developers who send email through Resend.",
+    "Work on engineering systems that prevent misuse of email services.",
+    "Work on engineering systems that prevent misuse of email services.",
+    "Recruit new team members for Resend.",
+    "Recruit new team members for Resend.",
+    "Work with technical customers who are evaluating Resend’s email infrastructure.",
+    "Work on growing adoption of Mem0’s memory tools for AI agents.",
+    "Design the product experience for teams adding memory to AI applications."
+  ]
+}

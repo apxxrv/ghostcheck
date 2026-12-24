@@ -1,0 +1,15 @@
+{
+  "name": "ghostcheck",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/assemble.mjs && bash scripts/build.sh",
+    "test": "node scripts/assemble.mjs && node scripts/check.mjs",
+    "validate": "node scripts/validate-artifact.mjs",
+    "start": "node scripts/assemble.mjs && node scripts/serve.mjs"
+  }
+}
