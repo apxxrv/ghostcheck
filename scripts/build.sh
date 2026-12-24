@@ -10,7 +10,7 @@ cp "$project_root/worker/index.js" "$dist_root/server/index.js"
 if [[ -f "$project_root/.openai/hosting.json" ]]; then
   cp "$project_root/.openai/hosting.json" "$dist_root/.openai/hosting.json"
 else
-  echo x27{"d1":null,"r2":null}x27 > "$dist_root/.openai/hosting.json"
+  echo '{"d1":null,"r2":null}' > "$dist_root/.openai/hosting.json"
 fi
 
 echo "Built $dist_root"
