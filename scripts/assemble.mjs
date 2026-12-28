@@ -44,9 +44,9 @@ const app =
 if (part.length !== 2 || /<\/script/i.test(app))
   throw Error("Bad page template");
 const worker =
-  app + "\nconst layout=" + JSON.stringify(part) + "\n" + read("src/server.js");
+  app + "\n" + read("src/history.js") + "\nexport const daily=" + read("src/daily.json") + ";\nconst layout=" + JSON.stringify(part) + "\n" + read("src/server.js");
 mkdirSync("worker", { recursive: true });
 writeFileSync("worker/index.js", worker);
-const { html } = await import("../worker/index.js");
+const { html, daily } = await import("../worker/index.js");
 mkdirSync("static", { recursive: true });
-writeFileSync("static/index.html", html());
+writeFileSync("static/index.html", html(daily));

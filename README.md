@@ -62,7 +62,11 @@ A static host or local file depends on browser access to Ashby. If that request 
 
 ## What the data means
 
-The **Dec 23, 2026** snapshot is a manual sample, with no automatic YC sync.
+The table describes the original **Dec 23, 2026** sample. The hosted board uses the latest successful feed per source.
+
+Run `node scripts/assemble.mjs` then `node scripts/collect.mjs` daily (UTC). Run `npm test`, `node scripts/history-test.mjs` (Node 24), `npm run build` and `npm run validate`. Publish to the same Site with D1 binding DB. Request `/api/history` after publishing to persist and verify that day's 30 sources. The landing page also records the snapshot. Use `/api/history?day=YYYY-MM-DD` to inspect each source. Null means a failed check and an empty array means no jobs. The original sample retains each listing's actual check date. Application data stays local.
+
+YC takes precedence for exact title matches at the same company across feeds. Distinct titles can represent the same position. New roles without a published date remain undated.
 
 | Snapshot | Count |
 | --- | ---: |

@@ -1,4 +1,4 @@
-function client() {
+function client(report) {
   const other = dataset(),
     f = fall(),
     $ = (sel) => document.querySelector(sel),
@@ -275,7 +275,10 @@ function client() {
         ? { ...c, board: "gather", careers: "https://www.gatherhq.com/jobs" }
         : c,
     );
-    allJobs = [...f.jobs, ...other.jobs];
+    allJobs = report ? [...report.jobs] : [...f.jobs, ...other.jobs];
+    if (report) for (const c of companies) {
+      if (!report.failures.includes(c.key)) c.checked = report.day;
+    }
     events = [...other.evidence, ...state.joins];
     for (const b of Object.values(state.boards)) {
       let c = companies.find((v) => v.key === b.key);
@@ -535,7 +538,7 @@ function client() {
  <h3>Personal replies</h3><p>Log a direct conversation or a personal decision from a recruiter or team member. Automated receipts, automated rejections and scheduling messages do not count. Interview invites and offers are tracked separately.</p>
  <p>After 14 days, a recorded reply or an explicit no-reply check enters your denominator. A reply after day 14 counts as late. Unchecked applications stay out. Your personal history cannot establish a company-wide reply rate. Small samples and missing outcomes can make comparisons misleading.</p>
  <h3>Dates and sources</h3><p>Evidence first shows one listing per company before repeats, prioritizing your own replies, hiring reports and employer statements. A missing signal means we have less information.</p><p>Age runs from the source date to the last check. Indexes may see a job late. Ashby reports the last publication date, which can change after reposting. Continuous availability is unverified.</p>
- <p>The December 23, 2026 snapshot includes 53 listings from 21 YC F26 companies. Select All batches for five more companies. YC checks are manual. Companies lets you refresh a public ${link("https://developers.ashbyhq.com/docs/public-job-posting-api", "Ashby board")} on demand.</p>
+ <p>Ghostcheck checks 26 companies across YC and Ashby. Select All batches for all companies. A missing listing means it disappeared from the feed. Posting dates are shown only when known. Companies lets you refresh a public ${link("https://developers.ashbyhq.com/docs/public-job-posting-api", "Ashby board")} on demand.</p>
  <p>Your log and updates stay in this browser. Export your application history from Applications before moving the file or changing browsers.</p>${button("go:Applications", "Open applications", "act dark")}`,
     );
   }
@@ -998,7 +1001,7 @@ function client() {
     ${dual ? `<div class="podiums">${panel(true)}${panel(false)}</div>` : ""}
     ${
       rows.length
-        ? `<div class="line rankheader"><div><h2>${query ? "Matching companies" : "Leaderboard"}</h2><p class="tiny" aria-live="polite">${total} of ${batchRows.length} companies ranked ${personal ? "· 14-day outcomes" : "· " + (batchRows.some((r) => r.open.some((j) => j.observed || j.board)) ? "Includes local checks" : "Dec 23, 2026 snapshot")}</p></div>
+        ? `<div class="line rankheader"><div><h2>${query ? "Matching companies" : "Leaderboard"}</h2><p class="tiny" aria-live="polite">${total} of ${batchRows.length} companies ranked ${personal ? "· 14-day outcomes" : "· " + (batchRows.some((r) => r.open.some((j) => j.observed || j.board)) ? "Includes local checks" : report ? "Checked " + fmt(report.day) : "Dec 23, 2026 snapshot")}</p></div>
     <div class="switches">${toggle("rankorder", "high", personal ? "Least responsive" : "Oldest first", high)}${toggle("rankorder", "low", personal ? "Most responsive" : "Freshest first", !high)}</div></div>
     <div class="ranktable ${high ? "older" : "fresh"}">${rows.map(line).join("")}</div>
     ${query && expand ? `<p class="ranknote">${expand}</p>` : ""}
@@ -1210,11 +1213,11 @@ function client() {
         : "";
     const pageRows = rows.slice((page - 1) * limit, page * limit);
     $("main").innerHTML =
-      `<div class="line toolbar"><div class="flex"><h2>${title}</h2><span class="count" aria-live="polite">${rows.length}</span><span class="asof">Dec 23, 2026 snapshot</span></div><div class="flex controls">${controls}</div></div>
+      `<div class="line toolbar"><div class="flex"><h2>${title}</h2><span class="count" aria-live="polite">${rows.length}</span><span class="asof">${report ? "Checked " + fmt(report.day) : "Dec 23, 2026 snapshot"}</span></div><div class="flex controls">${controls}</div></div>
  ${chips}${tags}${rows.length && expand ? '<div class="expand">' + expand + "</div>" : ""}
  ${rows.length ? `<div class="grid">${pageRows.map(cos ? corow : jobrow).join("")}</div>` : `<div class="empty">${ghost(38)}<h3>${saved && !state.saved.length ? "Save roles for later" : "No results here"}</h3><p>${saved && !state.saved.length ? "Use the bookmark on any job to keep it here." : "Try another search or broaden your filters."}</p>${saved && !state.saved.length ? button("go:Jobs", "Browse jobs", "act dark") : expand || button(filters ? "clear" : "all", filters ? "Clear search and filters" : "See all batches")}</div>`}
  ${max > 1 ? `<div class="pages"><button class="act" data-act="prev" ${page === 1 ? "disabled" : ""}>← Previous</button><span>Page ${page} of ${max}</span><button class="act" data-act="next" ${page === max ? "disabled" : ""}>Next →</button></div>` : ""}
- <footer><span>YC snapshot · Dec 23, 2026 &nbsp; · &nbsp; Independent of Y Combinator</span>${button("help", I("help", 15) + "How signals work", "link")}</footer>`;
+ <footer><span>${report ? "Checked " + fmt(report.day) + (report.failures.length ? " · " + report.failures.length + " sources unavailable" : "") : "YC snapshot · Dec 23, 2026"} &nbsp; · &nbsp; Independent of Y Combinator</span>${button("help", I("help", 15) + "How signals work", "link")}</footer>`;
   }
   function show(title, html) {
     dialog.innerHTML = `<article class="${title === "Job details" ? "wide" : ""}"><div class="line"><h2 id="panelTitle">${esc(title)}</h2><button class="close" data-act="close" aria-label="Close">${I("close", 22)}</button></div>${html}</article>`;
@@ -1310,7 +1313,7 @@ function client() {
 <div class="box"><div class="line"><strong>${j.days == null ? "Listing age unknown" : j.days + (j.days === 1 ? " day" : " days") + " at last check"}</strong></div><p>${reason}</p>${j.archived ? "<p>Archived after a check found the role missing. Age reflects the last time it was listed.</p>" : ""}</div>
  <div class="line item"><span>${j.board ? "Last published" : "Reported listing date"}</span><b>${j.date ? link(j.board ? j.url : source, fmt(j.date)) : "Unknown"}</b></div><div class="line item"><span>Last checked</span><b>${fmt(j.closed || j.checked)}${j.observed ? " · You" : ""}</b></div><div class="line item"><span>Company</span>${button("co:" + c.key, esc(c.name) + " · " + list(c.key).length + " listings", "link")}</div>
  <div class="tiny">${j.date ? "Age uses the " + esc(new URL(j.board ? j.url : source).hostname.replace("www.", "")) + " date. Continuous availability is unverified." : "We do not infer a posting date from a missing date."}${j.first ? " First observed on this board " + fmt(j.first) + "." : ""}</div>
- ${j.co === "crustdata" ? `<p>The ${link(c.careers, "company careers page")} ${[6, 7].includes(j.ref) ? "also names this role." : "did not name this exact role on December 23. Its application link points to YC."}</p>` : ""}
+ ${j.co === "crustdata" && j.ref !== undefined ? `<p>The ${link(c.careers, "company careers page")} ${[6, 7].includes(j.ref) ? "also names this role." : "did not name this exact role on December 23. Its application link points to YC."}</p>` : ""}
  ${j.observed && !j.date ? "<p>First recorded " + fmt(j.original) + ". Listing dates remain unknown.</p>" : ""}
  ${j.board ? "" : button("observe:" + id, "Record a listing check", "link")}
  </aside></div>
