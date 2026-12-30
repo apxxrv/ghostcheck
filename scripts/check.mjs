@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import app, { html, fall, dataset } from "../worker/index.js";
 const f = fall(),
@@ -190,6 +191,11 @@ console.log(
   "F26 pagination, roles, cross-batch search, filters, assets and detail views passed",
 );
 
+
+// Shared links show the card, and the card file exists at the size the page promises.
+assert(html().includes('<meta property="og:image" content="https://will-they-ghost-you.vercel.app/card.png">'));
+const card = readFileSync(new URL("../public/card.png", import.meta.url));
+assert.deepEqual([card.readUInt32BE(16), card.readUInt32BE(20)], [1200, 630]);
 
 // Saving, applications and logging are gone for good.
 for (const gone of ["Log application", "Saved", "go:Applications", "localStorage"]) assert(!html().includes(gone), gone);
