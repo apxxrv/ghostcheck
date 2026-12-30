@@ -25,9 +25,9 @@ function insightView() {
   pickedCompanies = pickedCompanies.filter((k) => tracked.some((c) => c.key === k));
   const chosen = pickedCompanies.length > 0;
   const feed = buildPosts(
-    (chosen ? pickedCompanies.map(co) : tracked).map((c) => ({
+    (chosen ? pickedCompanies.map(co) : tracked).filter((c) => companyRead(c.key).word !== unchecked).map((c) => ({
       c,
-      jobs: list(c.key),
+      jobs: list(c.key).filter((j) => !lapsed(j.checked)),
       gone: allJobs.filter((j) => j.co === c.key && j.archived),
       log: logs[c.key],
     })),
@@ -71,7 +71,7 @@ function insightView() {
       <div class="picker-list">${found.length ? found.map(option).join("") : `<p class="tiny">We don’t track a company with that name yet.</p>`}</div></aside>
     <div class="post-feed">
     ${chosen ? `<div class="tags">${pickedCompanies.map((k) => button("insight:pick-" + k, esc(co(k).name) + I("close", 13), "tag")).join("")}</div>` : `<div class="chips" aria-label="Kinds of facts">${chip("", "All")}${kinds.map((k) => chip(k, postKinds[k])).join("")}</div>`}
-    ${rows.length ? `<div class="post-grid">${shownPosts.map(card).join("")}</div>` : `<div class="empty">${ghost(36)}<h3>Nothing to say yet</h3><p>We found no posting dates for this pick.</p></div>`}
+    ${rows.length ? `<div class="post-grid">${shownPosts.map(card).join("")}</div>` : `<div class="empty">${ghost(36)}<h3>Nothing to say yet</h3><p>We found no recent checks or posting dates for this pick.</p></div>`}
     ${waiting}
     ${pager(max)}
     </div>

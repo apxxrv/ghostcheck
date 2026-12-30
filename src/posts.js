@@ -101,7 +101,7 @@ function buildPosts(rows, picked = false) {
       if (wait >= (picked ? 14 : 42) && !single) {
         add(
           wait < 42 ? "last" : "quiet",
-          `It’s been ${span} since ${c.name} posted a job.`,
+          `It’s been ${span} since ${c.name} posted a new job.`,
           span,
           newer
             ? `That one is already gone. ${plural(n, "older job")} still up.`
@@ -117,7 +117,7 @@ function buildPosts(rows, picked = false) {
           "open",
           `${c.name} posted its ${quote(old)} job ${age(old)} ago.`,
           age(old) + " ago",
-          "It’s still up.",
+          old.reposted ? "It came down, then went up again as a new listing." : "It’s still up.",
           old.days,
           old,
         );
@@ -199,8 +199,8 @@ function buildPosts(rows, picked = false) {
     if (latest.length >= 2)
       feed.unshift({
         kind: "compare",
-        head: "Time since each company last posted a job",
-        mark: "last posted a job",
+        head: "Time since each company last posted a new job",
+        mark: "last posted a new job",
         line: latest
           .sort((a, b) => a.wait - b.wait)
           .slice(0, 6)
@@ -221,7 +221,7 @@ function buildPosts(rows, picked = false) {
     const mark = `${stale} of ${latest.length}`;
     feed.unshift({
       kind: "quiet",
-      head: `${mark} hiring YC companies we checked haven’t posted a job in 6 months.`,
+      head: `${mark} hiring YC companies we checked haven’t posted a new job in 6 months.`,
       mark,
       line: `${latest.filter((r) => r.wait <= 31).length} posted one in the last month.`,
     });

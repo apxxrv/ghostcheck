@@ -1,5 +1,11 @@
-export function html(report, insights, openInsights=false) {
-  const board = report ? {insights, openInsights,day:report.day, jobs:currentBoard(report),
+// "today" is set on the live site only. It lets old checks expire, which the bundled sample never does.
+export function html(report, insights, openInsights=false, today) {
+  const seen = {};
+  for (const s of report?.snapshots || []) {
+    const on = s.checked || report.day;
+    if (s.jobs && !(seen[s.co] > on)) seen[s.co] = on;
+  }
+  const board = report ? {insights, openInsights,day:report.day, today, seen, jobs:currentBoard(report),
     boards:insights ? report.snapshots.filter(s=>s.url.startsWith("https://www.ycombinator.com/companies/")):undefined,
     failures:report.snapshots.filter(s=>!s.jobs || s.checked).map(s=>s.co)} : null;
   return (
