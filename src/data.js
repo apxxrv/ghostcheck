@@ -1,3 +1,11 @@
+// Turns YC's rough age ("over 8 years", "about 1 month") into days, or null.
+// Rankings and company reads depend on it, since YC gives no exact dates.
+function roughDays(label) {
+  const m = /(\d+) (minute|hour|day|week|month|year)s?\b/.exec(label || "");
+  return m
+    ? m[1] * { minute: 0, hour: 0, day: 1, week: 7, month: 30, year: 365 }[m[2]]
+    : null;
+}
 // Ghostcheck. Source records are independent of later board observations.
 const links = [
   "https://www.ycombinator.com/companies/crustdata/jobs/mI4YUK9-software-engineer-entity-resolution",

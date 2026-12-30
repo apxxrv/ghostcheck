@@ -16,7 +16,8 @@ export function currentBoard(report) {
       const item = {...row,co};
       if (board && primary.has(key(item))) continue;
       if (!board) primary.add(key(item));
-      const old = previous.find(j=>(j.url===row.url && (!board || key(j)===key(item))) ||
+      const old = previous.find(j=>(!board && j.url.split("/").pop().split("-")[0]===row.url.split("/").pop().split("-")[0]) ||
+        (j.url===row.url && (!board || key(j)===key(item))) ||
         (board && j.url.endsWith("/"+row.url.split("/").pop()))) ||
         (board && previous.find(j=>key(j)===key(item)&&!seen.has(j.id)));
       const id = old?.id || "j-"+co+"-"+(board ? row.url.split("/").pop() : row.url.split("/").pop().split("-")[0]);

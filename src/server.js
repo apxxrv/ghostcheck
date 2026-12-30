@@ -1,9 +1,10 @@
-export function html(report) {
-  const board = report ? {day:report.day, jobs:currentBoard(report),
+export function html(report, insights, openInsights=false) {
+  const board = report ? {insights, openInsights,day:report.day, jobs:currentBoard(report),
+    boards:insights ? report.snapshots.filter(s=>s.url.startsWith("https://www.ycombinator.com/companies/")):undefined,
     failures:report.snapshots.filter(s=>!s.jobs || s.checked).map(s=>s.co)} : null;
   return (
     layout[0] +
-    feed.toString() +
+    roughDays.toString() +
     "; const links=" +
     JSON.stringify(links) +
     "; " +
@@ -16,7 +17,7 @@ export function html(report) {
     layout[1]
   );
 }
-export { dataset, fall };
+export { dataset, fall, roughDays };
 export default {
   async fetch(request, env) {
     const { pathname: path } = new URL(request.url);

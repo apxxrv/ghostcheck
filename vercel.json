@@ -1,0 +1,134 @@
+{
+  "buildCommand": "node scripts/assemble.mjs",
+  "outputDirectory": "public",
+  "functions": {
+    "api/*.js": {
+      "maxDuration": 300,
+      "includeFiles": "{worker/index.js,lib/baseline.gz}"
+    },
+    "api/scan/*.js": {
+      "maxDuration": 300,
+      "includeFiles": "{worker/index.js,lib/baseline.gz}"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/api/site"
+    },
+    {
+      "source": "/companies",
+      "destination": "/api/site?view=companies"
+    },
+    {
+      "source": "/rankings",
+      "destination": "/api/site?view=rankings"
+    },
+    {
+      "source": "/insights",
+      "destination": "/api/site?view=insights"
+    },
+    {
+      "source": "/api/board/:slug",
+      "destination": "/api/site?board=:slug"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/refresh",
+      "schedule": "0 13 * * *"
+    },
+    {
+      "path": "/api/scan/0",
+      "schedule": "0 0 * * *"
+    },
+    {
+      "path": "/api/scan/1",
+      "schedule": "0 1 * * *"
+    },
+    {
+      "path": "/api/scan/2",
+      "schedule": "0 2 * * *"
+    },
+    {
+      "path": "/api/scan/3",
+      "schedule": "0 3 * * *"
+    },
+    {
+      "path": "/api/scan/4",
+      "schedule": "0 4 * * *"
+    },
+    {
+      "path": "/api/scan/5",
+      "schedule": "0 5 * * *"
+    },
+    {
+      "path": "/api/scan/6",
+      "schedule": "0 6 * * *"
+    },
+    {
+      "path": "/api/scan/7",
+      "schedule": "0 7 * * *"
+    },
+    {
+      "path": "/api/scan/8",
+      "schedule": "0 8 * * *"
+    },
+    {
+      "path": "/api/scan/9",
+      "schedule": "0 9 * * *"
+    },
+    {
+      "path": "/api/scan/10",
+      "schedule": "0 10 * * *"
+    },
+    {
+      "path": "/api/scan/11",
+      "schedule": "0 11 * * *"
+    },
+    {
+      "path": "/api/scan/12",
+      "schedule": "0 12 * * *"
+    },
+    {
+      "path": "/api/scan/14",
+      "schedule": "0 14 * * *"
+    },
+    {
+      "path": "/api/scan/15",
+      "schedule": "0 15 * * *"
+    },
+    {
+      "path": "/api/scan/16",
+      "schedule": "0 16 * * *"
+    },
+    {
+      "path": "/api/scan/17",
+      "schedule": "0 17 * * *"
+    },
+    {
+      "path": "/api/scan/18",
+      "schedule": "0 18 * * *"
+    },
+    {
+      "path": "/api/scan/19",
+      "schedule": "0 19 * * *"
+    },
+    {
+      "path": "/api/scan/20",
+      "schedule": "0 20 * * *"
+    },
+    {
+      "path": "/api/scan/21",
+      "schedule": "0 21 * * *"
+    },
+    {
+      "path": "/api/scan/22",
+      "schedule": "0 22 * * *"
+    },
+    {
+      "path": "/api/scan/23",
+      "schedule": "0 23 * * *"
+    }
+  ]
+}

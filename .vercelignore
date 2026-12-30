@@ -1,0 +1,8 @@
+docs/
+dist/
+.env*
+.openai/
+static/
+node_modules/
+.git/
+*.tar.gz

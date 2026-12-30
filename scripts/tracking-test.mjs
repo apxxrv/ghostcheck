@@ -1,0 +1,147 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
+import { observe, slotOf, merge } from "../lib/tracking.js";
+import { insights } from "../lib/insights.js";
+import { checkBoards, parseJobs, jobsUrl } from "../lib/yc.js";
+import scan from "../api/scan/[slot].js";
+
+const initial = JSON.parse(gunzipSync(readFileSync("lib/baseline.gz")));
+const cron = JSON.parse(readFileSync("vercel.json")).crons;
+assert.equal(cron.length, 24);
+assert.equal(new Set(cron.map((c) => c.schedule)).size, 24);
+const scheduled = new Set(cron.map((c) => c.path));
+assert(initial.companies.every((c) => scheduled.has("/api/scan/" + slotOf(c))));
+const job = { title: "Agent", url: jobsUrl("test") + "/A-agent", where: "NY" };
+const first = observe(null, { jobs: [job] }, "2026-01-01");
+assert(!first.delta);
+const failure = observe(first, { error: "unavailable" }, "2026-01-02");
+assert.equal(failure.checked, "2026-01-01");
+assert.deepEqual(failure.jobs, first.jobs);
+const next = observe(
+  failure,
+  { jobs: [{ ...job, title: "Analyst", url: jobsUrl("test") + "/A-analyst" }] },
+  "2026-01-03",
+);
+assert.equal(next.jobs[0].first, "2026-01-01");
+assert.equal(next.delta.renamed.length, 1);
+assert.equal(next.delta.added.length, 0);
+const empty = observe(next, { jobs: [] }, "2026-01-04");
+assert.equal(empty.delta.removed.length, 1);
+assert.equal(empty.closed.length, 1);
+const returns = observe(empty, { jobs: [job] }, "2026-01-05");
+assert.equal(returns.delta.added.length, 1);
+assert.equal(returns.closed.length, 0);
+assert.equal(returns.jobs[0].first, "2026-01-05");
+const m = merge(initial, initial, new Map(), "2026-12-30");
+assert.equal(
+  Object.keys(m.records).length,
+  Object.keys(initial.records).length,
+);
+assert.throws(() => parseJobs("", "https://example.org/"));
+let called = 0;
+const status = await checkBoards(
+  initial.companies.slice(0, 5),
+  () => called++,
+  { pace: 5, fetcher: async () => new Response("", { status: 429 }) },
+);
+assert(status.stopped && called === 1);
+let code;
+await scan(
+  { method: "GET", headers: {} },
+  {
+    setHeader() {},
+    status(n) {
+      code = n;
+      return this;
+    },
+    end() {},
+  },
+);
+assert.equal(code, 401);
+console.log(
+  "Cron coverage, auth, partial checks, rate limit, renames, removals and returns passed",
+);
+
+const removedCompany = initial.companies.find(
+  (c) =>
+    initial.records[c.id]?.checked &&
+    !JSON.parse(readFileSync("src/daily.json")).snapshots.some(
+      (s) => s.co === c.slug,
+    ),
+);
+const rest = {
+  ...initial,
+  companies: initial.companies.filter((c) => c !== removedCompany),
+};
+const follow = merge(initial, rest, new Map(), "2026-12-30");
+assert.equal(follow.followUp[0].id, removedCompany.id);
+assert(follow.records[removedCompany.id].jobs.length > 0);
+assert.equal(merge(follow, rest, new Map(), "2027-01-06").followUp.length, 0);
+assert.equal(
+  merge(follow, initial, new Map(), "2026-12-31").followUp.length,
+  0,
+);
+console.log("Hiring flag exit and re-entry passed");
+
+// The opened/closed record: a failed check, a rename or a listing that returns is not an event.
+assert.deepEqual(first.log, { since: "2026-01-01", opens: [], closes: [] });
+assert.deepEqual(failure.log, first.log);
+assert.deepEqual(next.log, first.log);
+assert.equal(empty.log.closes.length, 1);
+assert.deepEqual(returns.log, first.log);
+const post = (id, title, ageLabel) => ({ title, ageLabel, where: "NY", url: jobsUrl("test") + "/" + id + "-x" });
+let run = observe(null, { jobs: [post("a", "Agent", "2 months"), post("b", "Baker", "3 days")] }, "2026-02-01");
+// A second look on the same day still counts what changed.
+run = observe(run, { jobs: [post("a", "Agent", "2 months"), post("c", "Cook", "1 day")] }, "2026-02-01");
+run = observe(run, { jobs: [post("c", "Cook", "2 days"), post("d", "Agent", "1 day")] }, "2026-02-02");
+assert.deepEqual(run.log.opens.map((e) => e.key), ["c", "d"]);
+assert.deepEqual(run.log.closes.map((e) => [e.key, e.age]), [["b", 3], ["a", 60]]);
+// Records saved before this existed start counting from their last check.
+const { log: _, ...legacy } = observe(null, { jobs: [post("a", "Agent")] }, "2026-02-01");
+assert.equal(observe(legacy, { jobs: [] }, "2026-02-02").log.since, "2026-02-01");
+const feed = (co, url, ids, extra) => ({ co, url, jobs: ids.map((id) => ({ ...post(id, id), url: url + "/" + id })), ...extra });
+const { logs } = insights([
+  { day: "2025-12-23", baseline: true, snapshots: [feed("x", "https://y/x", ["old1", "old2"])] },
+  { day: "2026-01-01", snapshots: [feed("x", "https://y/x", ["a", "b"]), feed("x", "https://y/small", ["z"])] },
+  { day: "2026-01-02", snapshots: [feed("x", "https://y/x", [], { checked: "2026-01-01" })] },
+  { day: "2026-01-03", snapshots: [feed("x", "https://y/x", ["b", "c", "d"]), feed("x", "https://y/small", ["z"])] },
+]);
+assert.equal(logs.x.since, "2026-01-01");
+assert.deepEqual(logs.x.opens.map((e) => e.title), ["c", "d"]);
+assert.deepEqual(logs.x.closes.map((e) => e.title), ["a"]);
+console.log("Opened and closed job history passed");
+
+const build = Function("const day=86400000;" + readFileSync("src/posts.js", "utf8") + ";return buildPosts")();
+const firm = { key: "acme", name: "Acme", yc: "https://y", checked: "2026-03-01", team: 10 };
+const at = (days, title = "Role " + days) => ({
+  title,
+  days,
+  on: new Date(Date.parse("2026-03-01") - days * 86400000).toISOString().slice(0, 10),
+});
+const facts = (row, picked) => build([{ c: firm, jobs: [], gone: [], ...row }], picked).map((p) => p.head + " " + p.line);
+assert.deepEqual(facts({ jobs: [at(45), at(50)] }), [
+  "It’s been 6 weeks since Acme posted a job. It still has 2 open. The newest is “Role 45”.",
+]);
+assert.deepEqual(facts({ jobs: [{ ...at(2190, "Cook"), approx: true, ageLabel: "about 6 years" }] }), [
+  "Acme posted its “Cook” job about 6 years ago. It’s still up.",
+]);
+assert.deepEqual(facts({ jobs: [at(20)] }), []);
+assert(facts({ jobs: [at(20)] }, true).length);
+// A newer job that already came down must stop a false "gone quiet".
+assert.deepEqual(facts({ jobs: [at(100), at(110)], gone: [at(10)] }), []);
+const event = (n, d, more) => ({ key: "k" + n, title: "Job " + n, where: "", day: d, ...more });
+const opens = Array.from({ length: 6 }, (_, i) => event(i, "2026-02-0" + (i + 1)));
+const closes = [14, 15, 20, 25, 31, 35].map((age, i) => event(10 + i, "2026-02-10", { age }));
+assert(
+  facts({ log: { since: "2026-01-30", opens, closes } }).includes(
+    "On average, Acme opens a new job every 5 days. Jobs usually come down after 2 weeks to 4 weeks.",
+  ),
+);
+assert.deepEqual(facts({ log: { since: "2026-02-10", opens, closes } }), []);
+assert.deepEqual(
+  facts({ log: { since: "2026-02-20", opens: [event(1, "2026-02-25")], closes: [{ ...event(1, "2026-02-24"), key: "z", age: 4 }] } }),
+  ["Acme took down its “Job 1” job, then posted it again. Same title, same location, new listing."],
+);
+assert.deepEqual(build([], true), []);
+console.log("Insight facts, cutoffs, pace and reposts passed");

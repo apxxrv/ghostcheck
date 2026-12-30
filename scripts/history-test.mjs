@@ -25,7 +25,7 @@ const code=html(daily).split("<script>")[1].split("</script>")[0]
   .replace(/init\(\);?\s*}\)\(/,"init(); return {detail,get:()=>jobs}})(")
   .replace(" (function client"," return (function client");
 const mock=()=>({innerHTML:"",insertAdjacentHTML(){},focus(){},scrollIntoView(){},addEventListener(){},showModal(){},close(){},classList:{add(){},remove(){}}});
-const app=new Function("document","localStorage",code)({querySelector:mock,addEventListener(){},getElementById:mock},{getItem:()=>null});
+const app=new Function("document",code)({querySelector:mock,addEventListener(){},getElementById:mock});
 assert.equal(app.get().length,jobs.filter(j=>!j.archived).length);
 for(const j of app.get()) app.detail(j.id);
 console.log(summary,app.get().length,"active listings");
