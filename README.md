@@ -119,7 +119,6 @@ Equal scores share a rank, and the next rank skips the tied entries. Search filt
 | `src/insights.js`, `src/posts.js` | The Insights page and the wording of its facts |
 | `src/directory.js` | The Companies page |
 | `lib/` | Daily checks, history and storage |
-| `desk/` | The Boo app |
 | `src/catalog.json` | Fact sheet from public YC listings and the [Obby F26 index](https://obby.in/yc-jobs/fall-2026) |
 | `src/server.js` | Worker fetch handler |
 | `src/board.css`, `src/template.html` | Styles and page shell |
@@ -145,20 +144,6 @@ Before a release, also:
 - [ ] Open the served site on phone and desktop
 - [ ] Test the dialogs with a keyboard
 - [ ] Verify current employer links and the live Ashby endpoint
-
-## Boo, the posting app
-
-`desk/` is a small Mac app for turning the data into posts. You type what you want, Claude and Codex both search the job data and the web, and their posts appear side by side. The app then runs each post's query again and flags any number it can't find.
-
-You need Node 24, plus [Claude Code](https://code.claude.com/docs) and the [Codex CLI](https://developers.openai.com/codex/cli), signed in to your own plans. Either one works alone.
-
-```bash
-npm run boo
-```
-
-The Plan tab gives every post a day, its text and a finished graphic. **Copy for X** makes a square video and **Copy for LinkedIn** makes a tall GIF, ready to paste (both need `ffmpeg`: `brew install ffmpeg`).
-
-That puts Boo in `~/Applications`. Posts and chats stay on your Mac. Your requests and the data they use go to Claude and Codex. Neither can change your files.
 
 ## Contributing
 
