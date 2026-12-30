@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { observe, slotOf, merge } from "../lib/tracking.js";
 import { insights } from "../lib/insights.js";
+import { freshness, boardFrom } from "../lib/freshness.js";
+import { html, daily } from "../worker/index.js";
 import { checkBoards, parseJobs, jobsUrl } from "../lib/yc.js";
 import scan from "../api/scan/[slot].js";
 
@@ -145,3 +147,33 @@ assert.deepEqual(
 );
 assert.deepEqual(build([], true), []);
 console.log("Insight facts, cutoffs, pace and reposts passed");
+
+// "Last checked" only moves when a check works, so an outage can't look like fresh data.
+const target = { id: 1, slug: "test", name: "Test" };
+const scanned = (state, result, day) =>
+  merge(state, { updated: day, companies: [target] }, new Map([[1, { slug: "test", ...result }]]), day);
+const good = scanned({ companies: [], records: {} }, { jobs: [job] }, "2026-03-01");
+assert.equal(good.day, "2026-03-01");
+const down = scanned(good, { error: "No jobs page" }, "2026-03-02");
+assert.equal(down.day, "2026-03-01");
+assert.equal(down.records[1].attempt, "2026-03-02");
+assert.equal(scanned(down, { jobs: [] }, "2026-03-03").day, "2026-03-03");
+
+// The daily alert: quiet when data is fresh, and one clear problem for each way it can go stale.
+const names = new Set(["old"]);
+const live = (checked) => ({
+  companies: [{ id: 0, slug: "old" }, ...checked.map((_, i) => ({ id: i + 1, slug: "c" + i }))],
+  records: Object.fromEntries(checked.map((d, i) => [i + 1, { checked: d }])),
+});
+const nine = Array(9).fill("2026-03-09");
+const shown = { insights: {}, day: "2026-03-10", failures: [] };
+const alerts = (checked, board = shown) => freshness(live(checked), board, names, "2026-03-10").problems;
+assert.deepEqual(alerts([...nine, "2026-03-01"]), []);
+assert.match(alerts([...nine.slice(1), "2026-03-08", undefined])[0], /^Only 8 of 10/);
+assert.equal(alerts([]).length, 1);
+assert.match(alerts(nine, null)[0], /bundled sample/);
+assert.match(alerts(nine, { ...shown, day: "2026-03-08" })[0], /last checked on 2026-03-08/);
+assert.match(alerts(nine, { ...shown, failures: ["old", "old"] })[0], /^1 of the 1/);
+assert.equal(boardFrom(html(daily, { logs: {} })).day, daily.day);
+assert.equal(boardFrom(html(daily)), null);
+console.log("Last checked date and the stale data alert passed");
