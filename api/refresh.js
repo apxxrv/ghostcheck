@@ -2,6 +2,7 @@ import { syncTargets } from "../lib/tracking.js";
 import { refreshDirectory } from "../lib/directory.js";
 import { withArchive, reports, insert } from "../lib/archive.js";
 import { collectReport } from "../lib/collect.js";
+import { saveLedger } from "../lib/ledger.js";
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (
@@ -17,18 +18,20 @@ export default async function handler(req, res) {
       return summary;
     }),
   ]);
-  for (const task of [jobs, directory]) {
+  const [ledger] = await Promise.allSettled([saveLedger()]);
+  for (const task of [jobs, directory, ledger]) {
     if (task.status === "rejected") console.error(task.reason?.message);
   }
   return res
     .status(
-      jobs.status === "fulfilled" && directory.status === "fulfilled"
+      [jobs, directory, ledger].every((task) => task.status === "fulfilled")
         ? 200
         : 503,
     )
     .json({
       ...jobs.value,
       directory: directory.value ?? null,
+      ledger: ledger.value ?? null,
       jobsUpdated: jobs.status === "fulfilled",
     });
 }
