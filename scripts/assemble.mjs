@@ -20,7 +20,7 @@ const fonts = ["Inter-400", "Inter-700", "EBGaramond-400"]
 const notice = ["inter", "eb-garamond"]
   .map((f) => read("assets/OFL-" + f + ".txt"))
   .join("\n");
-const css = fonts + "\n" + read("src/board.css") + "\n" + read("src/insights.css") + "\n" + read("src/companion.css") + "\n" + read("src/directory.css") + "\n/*\n" + notice + "*/";
+const css = fonts + "\n" + read("src/board.css") + "\n" + read("src/insights.css") + "\n" + read("src/companion.css") + "\n" + read("src/directory.css") + "\n" + read("src/top.css") + "\n/*\n" + notice + "*/";
 const part = read("src/template.html")
   .replace("__STYLE__", () => css)
   .split("__SCRIPT__");
