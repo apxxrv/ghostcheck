@@ -9,7 +9,7 @@
 
 <p align="center">
   <strong>Who’s <em>actually</em> hiring?</strong><br>
-  Explore YC startup jobs, review hiring signals and track which applications get a reply.
+  See if a YC startup is still posting jobs before you spend an hour applying.
 </p>
 
 <p align="center">
@@ -20,21 +20,20 @@
   <a href="#verification">Verification</a>
 </p>
 
-![The jobs board, showing open roles with listing ages and hiring signals](docs/images/jobs.webp)
+![The jobs board, showing open jobs with company logos, posting ages and an Active, Unclear or Stale label](docs/images/jobs.webp)
 
-Ghostcheck is an independent job board for applicants. It starts with Fall 2026 YC companies and shows the evidence behind each listing: when it was posted, what the employer has said, and what is still unknown.
+Ghostcheck is an independent job board for applicants. The live board uses the active YC directory and staggered checks of public job listings. The offline demo starts with Fall 2026 companies.
 
 ## What you can do
 
-- **Browse roles** by function, location, pay and evidence. Search for a company outside the batch, such as Crustdata, and choose the option to show matches across batches.
-- **Compare companies** by open roles, team size and published hiring statements.
-- **Rank listing ages** to see the oldest and freshest listings in a batch.
-- **Track your applications** and learn which companies and channels reply within 14 days.
-- **Keep it private.** Bookmarks and applications stay in your browser, with CSV export for applications.
+- **Browse jobs** with a read on each company: Active, Unclear or Stale, based on days since its last job post.
+- **Get facts to post** about one company or several, as text or an image.
+- **Browse YC companies**, with the ones we have checked first.
+- **Rank companies** by days since their last job post or by the typical age of their open jobs.
 
 | Companies | Rankings |
 | :---: | :---: |
-| ![Company cards with listing counts, team sizes and hiring signals](docs/images/companies.webp) | ![Company rankings by oldest and freshest listings](docs/images/rankings.webp) |
+| ![Company cards with logos and days since the last job post](docs/images/companies.webp) | ![Companies ranked by days since their last job post](docs/images/rankings.webp) |
 
 ## Quick start
 
@@ -58,11 +57,25 @@ Then open <http://127.0.0.1:4173>. Set `PORT` to use a different port.
 - **Static host:** publish the contents of `static/`, or open `static/index.html` directly. Logos, fonts and the hero illustration are embedded in the page.
 - **Worker host:** use the ES module `dist/server/index.js` and its default fetch handler. It serves the page and `GET /api/board/{slug}` for public Ashby boards.
 
-A static host or local file depends on browser access to Ashby. If that request fails, the board form provides a feed link and JSON import. A successful refresh replaces that company's current roles in this browser. Job applications and evidence links open on their original sites.
+The `static/` copy shows the bundled sample only. Insights and daily checks need the hosted version.
 
 ## What the data means
 
-The **Dec 23, 2026** snapshot is a manual sample, with no automatic YC sync.
+The table describes the original **Dec 23, 2026** sample. The hosted board uses the latest successful feed per source.
+
+### Live collection on Vercel
+
+The public [Insights page](https://will-they-ghost-you.vercel.app/insights) turns the tracked jobs into short facts to post. Pick one or more companies to get facts about them, or pick none to see the most striking ones. Each fact can be copied as text or saved as an image. The wording is fixed in `src/posts.js` and every number comes from the data.
+
+Each successful check also adds to a record of jobs opened and closed (`lib/log.js`), kept for a year. After 28 days of checks and at least four new jobs, a company gets a pace fact, such as how often it opens a job. Five closed jobs add how long its jobs stay up. A job that comes down is never described as filled.
+
+Vercel runs one daily job per UTC hour. The 13 UTC job refreshes the directory, original 26 companies and linked Ashby boards. The other 23 slots partition the hiring profiles by YC ID, skipping the original companies. Checks start at least 3.15 seconds apart within each expanded batch. A rate limit stops the batch. Pending and older checks take priority on the next run. The schedule specifies the hour, not the exact minute.
+
+The production project uses a private Vercel Blob store and CRON_SECRET. Daily SQLite archives hold the original feeds and the directory. Compressed snapshots under snapshots/coverage-v1 hold the expanded board and a daily archive from slot 23. The bundled baseline comes from successful public job checks. A first check is never a new posting. Each daily move compares two successful checks of the same board. A hiring flag switching off triggers up to seven days of follow-up checks. A missing listing cannot confirm a hire.
+
+Run `npm test`, `node scripts/tracking-test.mjs`, `node scripts/history-test.mjs`, `npm run build` and `npm run validate` with Node 24. The standalone build does not include the hosted collection services.
+
+YC takes precedence for exact title matches at the same company across feeds. Distinct titles can represent the same position. New roles without a published date remain undated.
 
 | Snapshot | Count |
 | --- | ---: |
@@ -79,29 +92,23 @@ The **Dec 23, 2026** snapshot is a manual sample, with no automatic YC sync.
 - Role filters are derived from titles and may overlap.
 - Annual pay filters compare published lower bounds and exclude CAD, rupee, monthly, hourly and ambiguous figures.
 
-### Your data
-
-Bookmarks, team history, observations and applications use the browser's `gc-v1` local storage. There is no shared database or cross-device sync. Export applications to CSV before moving devices or clearing browser data.
-
 ## How rankings work
 
-**Listing age** shows both ends of the board for the selected batch. A company needs at least two dated roles covering half or more of its eligible listings. The rank uses the median age at each listing's last check, excluding archived jobs, expired summer roles and general applications. Unknown and future dates do not enter the median.
+**Days since last post** uses each company's newest open job. *Active* means it was posted in the last 31 days, *Unclear* 32 to 179 days, and *Stale* 180 days or more. The same read appears on every job and company card. YC often gives a rough age such as "3 months" instead of a date. Those are converted to days (30 per month, 365 per year) and marked with ~. An exact date always wins.
 
-**My replies** ranks companies using your private records, across all batches by default. Each company needs three completed checks.
+**Typical job age** shows both ends of the board for the selected batch. A company needs at least two dated roles covering half or more of its eligible listings. The rank uses the median age at each listing's last check, excluding archived jobs, expired summer roles and general applications. Unknown and future dates do not enter the median.
 
-- *Least responsive* shows the share without a personal reply by day 14. *Most responsive* shows the share with one.
-- An application counts only after 14 days, and only with a personal reply date or an explicit no-reply confirmation. Pending and unchecked applications stay out.
-- Automated receipts are excluded. A reply after day 14 counts as late and stays outside the 14-day numerator.
-- A published reply policy is a separate signal.
-
-These small samples reflect one person's experience. Equal scores share a rank, and the next rank skips the tied entries. Search filters the existing ranks, while changing the batch recalculates them. Select a company to see the listings or outcomes behind its position.
+Equal scores share a rank, and the next rank skips the tied entries. Search filters the existing ranks, while changing the batch recalculates them. Select a company to see its jobs.
 
 ## Project layout
 
 | Path | Contents |
 | --- | --- |
 | `src/data.js` | Job links, source dates and team counts |
-| `src/client.js` | The interface, plus employer statements and their sources |
+| `src/client.js` | Jobs, rankings, dialogs, plus employer statements and their sources |
+| `src/insights.js`, `src/posts.js` | The Insights page and the wording of its facts |
+| `src/directory.js` | The Companies page |
+| `lib/` | Daily checks, history and storage |
 | `src/catalog.json` | Fact sheet from public YC listings and the [Obby F26 index](https://obby.in/yc-jobs/fall-2026) |
 | `src/server.js` | Worker fetch handler |
 | `src/board.css`, `src/template.html` | Styles and page shell |
@@ -120,7 +127,7 @@ These small samples reflect one person's experience. Equal scores share a rank, 
 
 ## Verification
 
-The Node tests run the compiled client with a simulated document, check the 96 listing views, test search and combined filters, and exercise application tracking and the Worker with a mocked feed. They use synthetic reply outcomes that are never shipped as applicant data.
+The Node tests run the compiled client with a simulated document, check the 96 listing views, test search and combined filters, and exercise the rankings, the Insights company picker, the daily history and the Worker with a mocked feed.
 
 Before a release, also:
 

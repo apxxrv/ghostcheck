@@ -11,5 +11,8 @@
     "test": "node scripts/assemble.mjs && node scripts/check.mjs",
     "validate": "node scripts/validate-artifact.mjs",
     "start": "node scripts/assemble.mjs && node scripts/serve.mjs"
+  },
+  "dependencies": {
+    "@vercel/blob": "^3.0.1"
   }
 }

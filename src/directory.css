@@ -1,0 +1,82 @@
+.directory-tools,
+.directory-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.directory-tools {
+  justify-content: space-between;
+}
+.directory-tabs span {
+  color: var(--light);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+article.directory-card {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--stroke);
+  border-radius: 16px;
+  box-shadow: 0 2px 5px #2c1d4a06;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.directory-card .job {
+  margin: 0;
+}
+.directory-card h3 {
+  font-size: 17px;
+  margin: 0;
+}
+.directory-card h3 a {
+  color: var(--ink);
+}
+.directory-card p {
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+}
+.directory-card .tiny {
+  margin-top: auto;
+}
+.directory-card .under {
+  margin-top: 0;
+}
+
+.directory-card .hiring {
+  color: #067654;
+  font-weight: 700;
+}
+.hiring:before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #12a06f;
+}
+@media (max-width: 550px) {
+  .directory-tabs,
+  .directory-filters {
+    width: 100%;
+  }
+  .directory-tabs button {
+    flex: 1;
+    padding: 6px 3px;
+    flex-direction: column;
+    gap: 2px;
+    white-space: nowrap;
+    font-size: 12px;
+  }
+  .directory-filters label {
+    min-width: 0;
+    flex: 1;
+  }
+}
+
+
+.directory-tools {
+  margin-bottom: 22px;
+}

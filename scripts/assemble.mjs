@@ -20,9 +20,8 @@ const fonts = ["Inter-400", "Inter-700", "EBGaramond-400"]
 const notice = ["inter", "eb-garamond"]
   .map((f) => read("assets/OFL-" + f + ".txt"))
   .join("\n");
-const css = fonts + "\n" + read("src/board.css") + "\n/*\n" + notice + "*/";
+const css = fonts + "\n" + read("src/board.css") + "\n" + read("src/insights.css") + "\n" + read("src/companion.css") + "\n" + read("src/directory.css") + "\n/*\n" + notice + "*/";
 const part = read("src/template.html")
-  .replace("__HERO__", () => embed("hero.webp"))
   .replace("__STYLE__", () => css)
   .split("__SCRIPT__");
 const marks = Object.fromEntries(
@@ -37,6 +36,9 @@ const app =
   read("src/data.js") +
   "\n" +
   read("src/client.js")
+    .replace("__DETECTIVE__", () => embed("detective.webp"))
+    .replace("/* DIRECTORY */", () => read("src/directory.js"))
+    .replace("/* INSIGHTS */", () => ["tracking","posts","insights"].map(name=>read("src/"+name+".js")).join("\n"))
     .replace("__MARKS__", () => JSON.stringify(marks))
     .replace("__CATALOG__", () =>
       JSON.stringify(JSON.parse(read("src/catalog.json"))),
@@ -44,9 +46,9 @@ const app =
 if (part.length !== 2 || /<\/script/i.test(app))
   throw Error("Bad page template");
 const worker =
-  app + "\nconst layout=" + JSON.stringify(part) + "\n" + read("src/server.js");
+  app + "\n" + read("src/history.js") + "\nexport const daily=" + read("src/daily.json") + ";\nconst layout=" + JSON.stringify(part) + "\n" + read("src/server.js");
 mkdirSync("worker", { recursive: true });
 writeFileSync("worker/index.js", worker);
-const { html } = await import("../worker/index.js");
+const { html, daily } = await import("../worker/index.js");
 mkdirSync("static", { recursive: true });
-writeFileSync("static/index.html", html());
+writeFileSync("static/index.html", html(daily));
