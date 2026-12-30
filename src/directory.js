@@ -40,7 +40,7 @@ function directoryTabs() {
 }
 
 function directoryView() {
-  $(".hero h1").innerHTML = "YC <em>companies</em>";
+  $(".hero h1").innerHTML = "YC companies";
   $(".hero p").textContent =
     "Every active YC company, and how recently the hiring ones posted.";
   $("#q").placeholder = "Search companies, industries or locations";

@@ -584,7 +584,7 @@ function client(report) {
     const latest = rankBy === "latest",
       high = rankOrder === "high";
     $("#q").placeholder = "Search companies";
-    $(".hero h1").innerHTML = "Company <em>rankings</em>";
+    $(".hero h1").innerHTML = "Company rankings";
     $(".hero p").textContent = "Who’s still posting jobs, and who stopped.";
     const pool = companies.map(ageSummary);
     const matches = ({ c }) =>
@@ -645,8 +645,52 @@ function client(report) {
 
   /* DIRECTORY */
   /* INSIGHTS */
+  // The ring of logos around Boo. It mirrors the share of companies that have gone quiet, and those turn into ghosts.
+  let wallDrawn = false;
+  function drawWall() {
+    if (wallDrawn || (publicDirectory && report?.insights && !coverageData && !coverageError)) return;
+    const seen = (word) => companies.filter((c) => companyRead(c.key).word === word);
+    const bySize = (rows) => rows.filter((c) => marks[c.key] || c.logo).sort((a, b) => (b.team || 0) - (a.team || 0));
+    const stale = seen("Stale"),
+      dated = stale.length + seen("Active").length + seen("Unclear").length;
+    const quiet = bySize(stale).slice(0, Math.round((12 * stale.length) / (dated || 1))),
+      active = bySize(seen("Active")).slice(0, 12 - quiet.length);
+    if (quiet.length + active.length < 12) return;
+    wallDrawn = true;
+    let turned = 0;
+    $(".wall ul").innerHTML = Array.from({ length: 12 }, (_, i) => {
+      const gone = Math.floor(((i + 1) * quiet.length) / 12) > turned;
+      const c = gone ? quiet[turned++] : active[i - turned];
+      const { age } = companyRead(c.key);
+      const when = age === "today" ? "posted today" : `last posted ${age} ago`;
+      return `<li style="--i:${i}"><button class="tile${gone ? " quiet" : ""}" data-act="co:${esc(c.key)}" aria-label="${esc(c.name)}, ${when}"><span class="coin">${logo(c)}${gone ? '<svg class="spook" viewBox="0 0 32 32" aria-hidden="true"><path fill="#c7afff" d="M3 16a13 13 0 1 1 26 0v10q0 6-5 3l-4-3q-4 6-8 0l-4 3q-5 3-5-3Z"/><path d="M12 13v4m8-4v4" stroke="#211638" stroke-width="3.4" stroke-linecap="round"/></svg>' : ""}</span><span class="tip"><b>${esc(c.name)}</b>${when}</span></button></li>`;
+    }).join("");
+    $(".wall p").textContent = `${stale.length} of the ${dated} companies we checked haven’t posted a job on YC in 6 months.`;
+    const wall = $(".wall");
+    wall.classList.add("in");
+    setTimeout(() => wall.classList.add("turn"), 1000);
+    // After the opening, pointing at a ghost turns it back into its logo without a wait.
+    setTimeout(() => wall.classList.add("ready"), 3200);
+  }
+  // Slides the highlight from the last page's tab to the new one.
+  let lastMode = mode;
+  function slideTab(from) {
+    const tab = $(".nav.active");
+    if (!from || !tab || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const to = tab.getBoundingClientRect();
+    tab.animate(
+      [{ transform: `translateX(${from.left - to.left}px) scaleX(${from.width / to.width})` }, { transform: "none" }],
+      { duration: 320, easing: "cubic-bezier(.3,1,.4,1)", pseudoElement: "::before" },
+    );
+  }
+
   function render() {
     collect();
+    const live = typeof window !== "undefined";
+    const from = live && mode !== lastMode && $(".nav.active")?.getBoundingClientRect();
+    lastMode = mode;
+    $(".hero").className = mode === "Jobs" ? "hero home" : "hero";
+    if (live && mode === "Jobs") drawWall();
     $("nav").innerHTML = [
       "Jobs",
       ...(report?.insights ? ["Insights"] : []),
@@ -658,13 +702,14 @@ function client(report) {
           `<button data-act="go:${m}" class="nav ${mode === m ? "active" : ""}" ${mode === m ? 'aria-current="page"' : ""}>${I(m, 17)}${m}</button>`,
       )
       .join("");
+    if (live) slideTab(from);
     if (mode === "Companies" && publicDirectory) return directoryView();
     if (mode === "Insights") return insightView();
     if (mode === "Rankings") return rankView();
     const cos = mode === "Companies",
       q = query.split(/\s+/);
     $("#q").placeholder = cos ? "Search companies" : "Search jobs, companies or locations";
-    $(".hero h1").innerHTML = cos ? "YC <em>companies</em>" : "Who’s <em>actually</em> hiring?";
+    $(".hero h1").innerHTML = cos ? "YC companies" : "Who’s actually hiring?";
     $(".hero p").textContent = cos
       ? "See who’s hiring and how recently they posted."
       : "See if a YC startup is still posting jobs before you spend an hour applying.";

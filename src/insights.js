@@ -9,7 +9,7 @@ const postText = (p) => p.head + "\n\n" + p.line;
 // The Insights page: pick companies on the left, get postable facts about them on the right.
 // With nothing picked it shows the most striking facts across every company.
 function insightView() {
-  $(".hero h1").innerHTML = "Hiring <em>insights</em>";
+  $(".hero h1").innerHTML = "Hiring insights";
   $(".hero p").textContent = "Pick a company and get facts you can post.";
   $("#q").placeholder = "Find a company";
   if (publicDirectory && !coverageData && !coverageError) {
