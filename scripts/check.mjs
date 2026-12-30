@@ -294,7 +294,7 @@ click("insight:pick-spine");
 assert(heads().length && heads().every((h) => h.includes("Spine")));
 assert(mainText().includes("<mark>over 8 years ago</mark>"));
 click("insight:pick-reason");
-assert.equal(heads()[0], "Time since each company last posted a job");
+assert.equal(heads()[0], "Time since each company last posted a new job");
 assert(heads().some((h) => h.includes("Reason")));
 click("insight:pick-spine");
 assert(heads().every((h) => h.includes("Reason")));
@@ -303,3 +303,34 @@ assert(mainText().includes("Kinds of facts"));
 click("facts:reason");
 assert(heads().length && heads().every((h) => h.includes("Reason")));
 console.log("Insights company picker passed");
+
+// A repost keeps its first date, and a company nobody could check for a week loses its label.
+const hosted = (co, jobs, extra) => ({ ...rough(co, []), jobs: jobs.map((j, i) => ({ ...rough(co, ["1 day"]).jobs[0], url: rough(co, []).url + "/n" + i + "-role", ...j })), ...extra });
+const later = (today) => load(html({
+  day: "2027-03-10",
+  archive: [],
+  snapshots: [
+    hosted("spine", [{ date: "2026-08-01", basis: "rough", reposted: true }]),
+    hosted("reason", [{ date: "2027-02-28", basis: "yc" }]),
+    hosted("jinko", [{ ageLabel: "3 days" }], { checked: "2027-03-01" }),
+    hosted("avout", [{ ageLabel: "3 days" }], { checked: "2027-03-03" }),
+  ],
+}, { logs: {} }, false, today));
+later("2027-03-10");
+assert.deepEqual(read("spine"), ["red", "Its newest open job was first posted about 7 months ago, then reposted."]);
+assert.deepEqual(read("reason"), ["green", "Its newest open job was posted 10 days ago."]);
+assert.deepEqual(read("jinko"), ["muted", "We haven’t been able to check this company in over a week."]);
+assert.equal(read("avout")[0], "green");
+click("job:j-spine-n0");
+assert(mock("dialog").innerHTML.includes("First posted about 7 months ago, then reposted"));
+assert(mock("dialog").innerHTML.includes("took this job down") || mock("dialog").innerHTML.includes("Nobody has posted"));
+click("job:j-reason-n0");
+assert(mock("dialog").innerHTML.includes("worked out from the age YC showed"));
+click("go:Rankings");
+assert(rankRows().some(([k, n]) => k === "jinko" && n === "unranked"));
+assert(mainText().includes("Not checked recently"));
+click("facts:jinko");
+assert(mainText().includes("Nothing to say yet"));
+later(undefined);
+assert.equal(read("jinko")[0], "green");
+console.log("Reposts, saved dates and expired checks passed");

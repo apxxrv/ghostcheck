@@ -131,21 +131,28 @@ function client(report) {
   }
   function posted(j) {
     if (j.days == null || j.days < 0) return "Posting date unknown";
+    if (j.reposted) return "First posted " + since(j) + " ago, then reposted";
     if (j.approx) return "Posted " + since(j) + " ago";
     if (j.days === 0) return "Posted on " + fmt(j.checked);
     return "Posted " + ageLabel(j.days) + " ago";
   }
   // Time since a job was posted. Keeps YC's own words when the age is rough.
   const since = (j) => (j.approx ? esc(j.ageLabel) : ageLabel(j.days));
+  // After a week without a good check we no longer know, so an old "Active" can't linger.
+  const unchecked = "Not checked recently";
+  const lapsed = (checked) => !!report?.today && !!checked && elapsed(checked, report.today) > 7;
   // One read per company from the days since its newest open job.
   // Changing the 31 or 180 day cutoffs changes every label on the site.
   function companyRead(key) {
     if (reads.has(key)) return reads.get(key);
-    const open = list(key).filter((j) => !j.generic && !j.past);
+    const old = lapsed(co(key)?.checked) || (list(key).length && !list(key).some((j) => !lapsed(j.checked)));
+    const open = old ? [] : list(key).filter((j) => !j.generic && !j.past && !lapsed(j.checked));
     const newest = open
       .filter((j) => j.days != null && j.days >= 0)
       .sort((a, b) => b.on.localeCompare(a.on))[0];
-    const [word, tone, icon] = !newest
+    const [word, tone, icon] = old
+      ? [unchecked, "muted", "time"]
+      : !newest
       ? [open.length ? "No dates" : "No open jobs", "muted", "file"]
       : newest.days <= 31
         ? ["Active", "green", "pulse"]
@@ -158,8 +165,10 @@ function client(report) {
       tone,
       icon,
       age,
-      why: newest
-        ? `Its newest open job was posted ${age}${newest.days === 0 ? "" : " ago"}.`
+      why: old
+        ? "We haven’t been able to check this company in over a week."
+        : newest
+        ? `Its newest open job was ${newest.reposted ? "first " : ""}posted ${age}${newest.days === 0 ? "" : " ago"}${newest.reposted ? ", then reposted" : ""}.`
         : open.length
           ? "None of its open jobs has a posting date."
           : "We found no open jobs at the last check.",
@@ -257,12 +266,14 @@ function client(report) {
   const link = (url, label) =>
     `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
   // Adds age fields to a job. An exact date wins over YC's rough age.
+  // A rough age kept from before a repost has no YC wording, so it gets its own.
   // "approx" marks a rough age and "on" is the date used only for sorting.
   function describeAge(j) {
     const days = j.date
       ? Math.floor((Date.parse(j.checked) - Date.parse(j.date)) / day)
       : roughDays(j.ageLabel);
-    const approx = !j.date && days != null;
+    const approx = days != null && (!j.date || j.basis === "rough");
+    const label = j.basis === "rough" ? (days < 365 ? "about " : "") + spanOf(days) : j.ageLabel;
     const on = approx
       ? new Date(Date.parse(j.checked) - days * day).toISOString().slice(0, 10)
       : j.date;
@@ -278,12 +289,12 @@ function client(report) {
           : days >= 30
             ? "30–89 days"
             : "Under 30 days";
-    return { ...j, days, approx, on, level, past, generic };
+    return { ...j, ageLabel: label, days, approx, on, level, past, generic };
   }
   function collect() {
     companies = [...f.companies, ...other.companies, ...expandedCompanies];
     if (report) for (const c of companies)
-      if (!c.extended && !report.failures.includes(c.key)) c.checked = report.day;
+      if (!c.extended && report.seen[c.key]) c.checked = report.seen[c.key];
     allJobs = (report ? [...report.jobs, ...expandedJobs] : [...f.jobs, ...other.jobs]).map(describeAge);
     jobs = allJobs.filter((j) => !j.archived);
     reads.clear();
@@ -464,6 +475,7 @@ function client(report) {
  <div class="legend"><div class="pulse green"><span>${I("pulse", 15)}Active</span></div><p>Posted a job in the last 31 days.</p>
  <div class="pulse amber"><span>${I("time", 15)}Unclear</span></div><p>Newest open job is 32 to 179 days old.</p>
  <div class="pulse red"><span>${I("ghost", 15)}Stale</span></div><p>Nothing new in 180 days or more.</p></div>
+ <p>If a company takes a job down and posts it again within a month, we count from the first post. If we can’t check a company for over a week, we say so and drop its label.</p>
  <h3>What this can’t tell you</h3><p>Posting often doesn’t prove a company replies, and an old post can still be open. When a job comes down, it may be filled, paused or dropped. We can’t see which.</p>
  <h3>Where the dates come from</h3><p>YC often gives a rough age, like “3 months”, so those days are approximate and marked with ~. Exact dates come from company job boards and public sources linked on each job.</p>`,
     );
@@ -524,7 +536,8 @@ function client(report) {
   let rankBy = "latest",
     rankOrder = "high";
   function ageSummary(c) {
-    const open = list(c.key).filter((j) => !j.generic && !j.past);
+    const old = companyRead(c.key).word === unchecked;
+    const open = old ? [] : list(c.key).filter((j) => !j.generic && !j.past && !lapsed(j.checked));
     const dated = open
       .filter((j) => Number.isFinite(j.days) && j.days >= 0)
       .sort((a, b) => a.days - b.days);
@@ -626,7 +639,7 @@ function client(report) {
       <span class="rname">${esc(c.name)}<small>${latest && r.n ? esc(r.dated[0].title) : openCount(r)}</small></span>
       <span class="rankstat">${latest ? openCount(r) : r.n ? postingSummary(r) : ""}</span>
       <span class="rankmeter">${r.eligible ? `<i style="width:${Math.max(1, (r.score / max) * 100)}%"></i>` : ""}</span>
-      <b>${r.eligible ? metric(r) : r.open.length ? "No dates" : "No open jobs"}${r.eligible ? `<small class="read ${read.tone}">${read.word}</small>` : ""}</b>${I("down", 16)}</button>`;
+      <b>${r.eligible ? metric(r) : read.word === unchecked ? unchecked : r.open.length ? "No dates" : "No open jobs"}${r.eligible ? `<small class="read ${read.tone}">${read.word}</small>` : ""}</b>${I("down", 16)}</button>`;
     };
     const expand = otherMatches ? button("expand", "Show matches across all batches →", "link") : "";
     $("main").innerHTML = `<section class="rankings">
@@ -665,7 +678,7 @@ function client(report) {
       const when = age === "today" ? "posted today" : `last posted ${age} ago`;
       return `<li style="--i:${i}"><button class="tile${gone ? " quiet" : ""}" data-act="co:${esc(c.key)}" aria-label="${esc(c.name)}, ${when}"><span class="coin">${logo(c)}${gone ? '<svg class="spook" viewBox="0 0 32 32" aria-hidden="true"><path fill="#c7afff" d="M3 16a13 13 0 1 1 26 0v10q0 6-5 3l-4-3q-4 6-8 0l-4 3q-5 3-5-3Z"/><path d="M12 13v4m8-4v4" stroke="#211638" stroke-width="3.4" stroke-linecap="round"/></svg>' : ""}</span><span class="tip"><b>${esc(c.name)}</b>${when}</span></button></li>`;
     }).join("");
-    $(".wall p").textContent = `${stale.length} of the ${dated} companies we checked haven’t posted a job on YC in 6 months.`;
+    $(".wall p").textContent = `${stale.length} of the ${dated} companies we checked haven’t posted a new job on YC in 6 months.`;
     const wall = $(".wall");
     wall.classList.add("in");
     setTimeout(() => wall.classList.add("turn"), 1000);
@@ -849,10 +862,12 @@ function client(report) {
   function advice(j) {
     const { word } = companyRead(j.co);
     if (j.archived) return "This job is no longer listed.";
+    if (word === unchecked) return "We haven’t been able to check this in over a week. See if it’s still listed before you apply.";
     if (j.past) return "The summer in the title has passed. Ask about the next one.";
     if (j.generic) return "This is an open invitation, with no specific job behind it.";
     if (j.days == null) return "We couldn’t find when this was posted. Ask if it’s still open before you apply.";
     if (word === "Stale") return "Nobody has posted here in a long time. Ask if it’s still open before you apply.";
+    if (j.reposted) return "The company took this job down and posted it again. Ask if it’s really open before you apply.";
     if (j.days >= 180) return "The company still posts jobs, but this one is old. Ask if it’s still open.";
     if (j.days <= 31) return "This one is recent.";
     return "It’s been up for a while. A quick email first could save you time.";
@@ -864,7 +879,7 @@ function client(report) {
     const j = allJobs.find((j) => j.id === id);
     if (!j) return dialog.close();
     const c = co(j.co),
-      source = j.source || c.dates;
+      source = j.basis ? "" : j.source || c.dates;
     const { pay, exp, equity, visa, type, skills, description } = metadata(j);
     const blocks = [
       ["pin", "Location", j.where],
@@ -886,7 +901,7 @@ function client(report) {
  ${skills.length ? `<div class="tags">${skills.map((s) => `<span class="tag">${esc(s)}</span>`).join("")}</div>` : ""}
  </section>
  ${evidenceHTML(c, j)}
- <p class="tiny">${j.date && source ? `Posted ${fmt(j.date)}, from ${link(source, new URL(source).hostname.replace("www.", ""))}. ` : j.approx ? "YC gives a rough age for this job, not a date. " : ""}Checked ${fmt(j.checked)}.</p>`,
+ <p class="tiny">${j.date && source ? `Posted ${fmt(j.date)}, from ${link(source, new URL(source).hostname.replace("www.", ""))}. ` : j.reposted ? "The age counts from the first time it was posted. " : j.basis ? `Posted ${fmt(j.date)}, worked out from the age YC showed. ` : j.approx ? "YC gives a rough age for this job, not a date. " : ""}Checked ${fmt(j.checked)}.</p>`,
     );
   }
   function companyView(k) {

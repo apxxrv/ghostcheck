@@ -109,6 +109,8 @@ YC takes precedence for exact title matches at the same company across feeds. Di
 
 **Days since last post** uses each company's newest open job. *Active* means it was posted in the last 31 days, *Unclear* 32 to 179 days, and *Stale* 180 days or more. The same read appears on every job and company card. YC often gives a rough age such as "3 months" instead of a date. Those are converted to days (30 per month, 365 per year) and marked with ~. An exact date always wins.
 
+YC gives an exact number of days for about the first month, so the daily check saves the posting date while it can. A job taken down and posted again within 31 days, with the same title and location, counts from its first date and is shown as reposted. This can sometimes be a real second opening. A company with no good check for more than 7 days shows *Not checked recently* and leaves the rankings.
+
 **Typical job age** shows both ends of the board for the selected batch. A company needs at least two dated roles covering half or more of its eligible listings. The rank uses the median age at each listing's last check, excluding archived jobs, expired summer roles and general applications. Unknown and future dates do not enter the median.
 
 Equal scores share a rank, and the next rank skips the tied entries. Search filters the existing ranks, while changing the batch recalculates them. Select a company to see its jobs.

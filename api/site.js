@@ -14,6 +14,7 @@ export default async function handler(req, res) {
       .send(await response.text());
   }
   let body;
+  const today = new Date().toISOString().slice(0, 10);
   try {
     body = await withArchive((db) => {
       const history = reports(db);
@@ -21,6 +22,7 @@ export default async function handler(req, res) {
         history.at(-1),
         insights(history),
         req.query.view === "insights",
+        today,
       );
     });
     res.setHeader(
@@ -29,7 +31,7 @@ export default async function handler(req, res) {
     );
   } catch (error) {
     console.error("Could not load job history", error.name);
-    body = html(daily);
+    body = html(daily, undefined, false, today);
     res.setHeader("Cache-Control", "no-store");
   }
   return res.setHeader("Content-Type", "text/html; charset=utf-8").send(body);
