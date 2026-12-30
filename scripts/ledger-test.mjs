@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { registerHooks } from "node:module";
 import { DatabaseSync } from "node:sqlite";
-import { gzipSync } from "node:zlib";
+import { gunzipSync, gzipSync } from "node:zlib";
 
 const store = (globalThis.blobs = new Map());
 const fake = `
@@ -107,3 +107,54 @@ await withDatabase("snapshots/ledger.sqlite", (d) => {
 store.delete("snapshots/ledger.sqlite");
 assert.deepEqual({ ...(await saveLedger()), failed: 0 }, { ...saved, failed: 0 });
 console.log("Saving, backing up and rebuilding the permanent record passed");
+
+// The last scan finds a company added to YC today and checks it now, not at its own hour.
+const { scan: runScan, queueFor } = await import("../lib/tracking.js");
+const today = new Date().toISOString().slice(0, 10);
+const entry = (id, slug, isHiring = true) => ({ id, slug, name: slug, status: "Active", isHiring, batch: "Winter 2027", industry: "B2B" });
+const listing = (slug) =>
+  `<div data-page="${JSON.stringify({ props: { jobPostings: [{ title: "Agent", url: `/companies/${slug}/jobs/n-agent`, createdAt: "1 day" }] } }).replaceAll('"', "&quot;")}">`;
+const unzip = (name) => JSON.parse(gunzipSync(store.get("snapshots/coverage-v1/" + name + ".gz").body));
+const web = (records, asked) => async (url) => {
+  url = String(url);
+  if (url.endsWith("meta.json")) return records ? Response.json({ last_updated: "2027-02-01T04:00:00Z", companies: { all: { count: records.length } } }) : new Response("", { status: 500 });
+  if (url.endsWith("all.json")) return Response.json(records || []);
+  asked.push(url.split("/").at(-2));
+  return new Response(listing(asked.at(-1)));
+};
+const realFetch = globalThis.fetch;
+const known = { slug: "test", jobs: [], checked: "2027-01-31", attempt: "2027-01-31" };
+const night = () => {
+  store.clear();
+  save("targets", { updated: "2027-01-31T04:00:00.000Z", companies: [firm] });
+  save("current", { updated: "2027-01-31T04:00:00.000Z", day: "2027-01-31", companies: [firm], records: { 1: known } });
+};
+try {
+  night();
+  const asked = [];
+  globalThis.fetch = web([entry(1, "test"), entry(2, "brand-new"), entry(3, "not-hiring", false)], asked);
+  const result = await runScan(23);
+  assert.deepEqual(asked, ["brand-new"]);
+  assert.deepEqual([result.scheduled, result.successful], [1, 1]);
+  assert.equal(unzip("current").records[2].checked, today);
+  assert.equal(unzip("daily/" + today).records[2].jobs.length, 1);
+  assert.deepEqual(unzip("targets").companies.map((c) => c.slug), ["test", "brand-new"]);
+  // If the YC list can't be downloaded, the scan still runs on the saved list.
+  night();
+  globalThis.fetch = web(null, []);
+  const error = console.error;
+  console.error = () => {};
+  assert.equal((await runScan(23)).scheduled, 0);
+  console.error = error;
+  assert(store.has("snapshots/coverage-v1/daily/" + today + ".gz"));
+} finally {
+  globalThis.fetch = realFetch;
+}
+// Other hours keep to their own companies, a failed first check is tried again, and new ones go first.
+const slugs = (records, slot) =>
+  queueFor({ companies: [], records }, { companies: [firm, { id: 2, slug: "brand-new" }, { id: 22, slug: "late" }] }, slot, "2027-02-01").map((c) => c.slug);
+const lateSeen = { slug: "late", checked: "2027-01-31", attempt: "2027-01-31" };
+assert.deepEqual(slugs({ 1: known, 22: lateSeen }, 5), []);
+assert.deepEqual(slugs({ 1: known, 22: lateSeen }, 23), ["brand-new", "late"]);
+assert.deepEqual(slugs({ 1: known, 2: { slug: "brand-new", attempt: "2027-02-01", failed: true }, 22: lateSeen }, 23), ["late", "brand-new"]);
+console.log("New companies in the last scan passed");
