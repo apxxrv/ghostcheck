@@ -10,12 +10,14 @@ async function load(path) {
 }
 const daily = JSON.parse(readFileSync(new URL("../src/daily.json", import.meta.url)));
 const original = new Set(daily.snapshots.map((s) => s.co));
-const [tracking, page] = await Promise.all([
+const [tracking, page, ledger] = await Promise.all([
   load("/api/tracking").then((r) => r.json()),
   load("/").then((r) => r.text()),
+  load("/api/ledger").then((r) => r.json()).catch(() => null),
 ]);
 const today = new Date().toISOString().slice(0, 10);
-const { fresh, expected, problems } = freshness(tracking, boardFrom(page), original, today);
+const { fresh, expected, problems } = freshness(tracking, boardFrom(page), original, today, ledger);
+if (ledger) console.log(`Permanent record: ${ledger.jobs} jobs and ${ledger.checks} checks since ${ledger.since}.`);
 console.log(`${fresh} of ${expected} hiring companies have a good check from today or yesterday.`);
 for (const problem of problems) console.error("::error::" + problem);
 if (problems.length) process.exitCode = 1;

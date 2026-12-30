@@ -168,10 +168,12 @@ const live = (checked) => ({
 });
 const nine = Array(9).fill("2026-03-09");
 const shown = { insights: {}, day: "2026-03-10", failures: [] };
-const alerts = (checked, board = shown) => freshness(live(checked), board, names, "2026-03-10").problems;
+const alerts = (checked, board = shown, ledger = { day: "2026-03-09" }) => freshness(live(checked), board, names, "2026-03-10", ledger).problems;
 assert.deepEqual(alerts([...nine, "2026-03-01"]), []);
 assert.match(alerts([...nine.slice(1), "2026-03-08", undefined])[0], /^Only 8 of 10/);
 assert.equal(alerts([]).length, 1);
+assert.match(alerts(nine, shown, null)[0], /could not be read/);
+assert.match(alerts(nine, shown, { day: "2026-03-08" })[0], /updated on 2026-03-08/);
 assert.match(alerts(nine, null)[0], /bundled sample/);
 assert.match(alerts(nine, { ...shown, day: "2026-03-08" })[0], /last checked on 2026-03-08/);
 assert.match(alerts(nine, { ...shown, failures: ["old", "old"] })[0], /^1 of the 1/);

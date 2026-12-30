@@ -88,6 +88,8 @@ Run `npm test`, `npm run build` and `npm run validate` with Node 24. GitHub runs
 
 A second GitHub job reads the live site once a day. It fails when under 90% of hiring companies had a good check today or yesterday, and GitHub emails you if your Actions notifications are on. GitHub pauses scheduled jobs after 60 days without repo activity. The standalone build does not include the hosted collection services.
 
+**Permanent record.** `lib/ledger.js` keeps every company, job and check in one SQLite file, `snapshots/ledger.sqlite`, in the same Blob store. No row is deleted, including jobs that come down and companies that stop hiring. It saves at 9, 13 and 21 UTC, keeps a backup for each day of the last week, and rebuilds itself from the daily archives if the file is missing. A rebuild can't recover days without an archive. `GET /api/ledger` returns its totals. Use `basis` when counting by date: `rough` means the date came from a rounded age.
+
 YC takes precedence for exact title matches at the same company across feeds. Distinct titles can represent the same position. New roles without a published date remain undated.
 
 | Snapshot | Count |
