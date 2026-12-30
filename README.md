@@ -39,7 +39,7 @@ This is an independent project for job seekers. The live board uses the active Y
 
 ## Quick start
 
-You need Node.js 22 or newer and Bash. There are no npm packages to install and no API keys.
+You need Node.js 22 or newer and Bash. `npm start` needs no npm packages and no API keys. Run `npm ci` once before the tests.
 
 ```bash
 npm start
@@ -50,7 +50,8 @@ Then open <http://127.0.0.1:4173>. Set `PORT` to use a different port.
 | Command | What it does |
 | --- | --- |
 | `npm start` | Assembles the page and serves it locally |
-| `npm test` | Assembles the page and runs the checks |
+| `npm test` | Assembles the page and runs every test. Needs Node.js 24 |
+| `node scripts/freshness.mjs` | Checks that the live site is still getting new job data |
 | `npm run build` | Generates `static/index.html` and the Worker in `dist/` |
 | `npm run share` | Redraws the link preview card and the animation from live data. Needs Google Chrome and ffmpeg |
 | `npm run validate` | Confirms the built Worker is valid. Run it after a build |
@@ -71,7 +72,7 @@ The table describes the original **Dec 23, 2026** sample. The hosted board uses 
 1. Import the repo into Vercel and connect a **private** Vercel Blob store.
 2. Add a long random `CRON_SECRET` environment variable. The daily checks refuse to run without it.
 3. Deploy. The checks in `vercel.json` run every hour and cover every hiring company over the day.
-4. Replace `will-they-ghost-you.vercel.app` in `src/` and `scripts/share.mjs` with your address.
+4. Replace `will-they-ghost-you.vercel.app` in `src/` and `scripts/share.mjs` with your address, and set `SITE` in `.github/workflows/freshness.yml` to check your copy.
 
 ### Live collection on Vercel
 
@@ -83,7 +84,9 @@ Vercel runs one daily job per UTC hour. The 13 UTC job refreshes the directory, 
 
 The production project uses a private Vercel Blob store and CRON_SECRET. Daily SQLite archives hold the original feeds and the directory. Compressed snapshots under snapshots/coverage-v1 hold the expanded board and a daily archive from slot 23. The bundled baseline comes from successful public job checks. A first check is never a new posting. Each daily move compares two successful checks of the same board. A hiring flag switching off triggers up to seven days of follow-up checks. A missing listing cannot confirm a hire.
 
-Run `npm test`, `node scripts/tracking-test.mjs`, `node scripts/history-test.mjs`, `npm run build` and `npm run validate` with Node 24. The standalone build does not include the hosted collection services.
+Run `npm test`, `npm run build` and `npm run validate` with Node 24. GitHub runs all three on every pull request.
+
+A second GitHub job reads the live site once a day. It fails when under 90% of hiring companies had a good check today or yesterday, and GitHub emails you if your Actions notifications are on. GitHub pauses scheduled jobs after 60 days without repo activity. The standalone build does not include the hosted collection services.
 
 YC takes precedence for exact title matches at the same company across feeds. Distinct titles can represent the same position. New roles without a published date remain undated.
 

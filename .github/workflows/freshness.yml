@@ -1,0 +1,20 @@
+# Checks once a day that the live site is still getting new job data. A failed run sends a GitHub email.
+name: Live data
+on:
+  schedule:
+    - cron: "43 15 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  freshness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/freshness.mjs
+        env:
+          SITE: https://will-they-ghost-you.vercel.app
