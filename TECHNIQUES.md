@@ -7,4 +7,5 @@ Tools and techniques used here, with a measured result where there is one. Add a
 - **Date recovery from rounded ages:** saves the exact posting day while YC still shows it, so a 43-day-old job no longer reads as "about 1 month" and 30 days.
 - **Repost matching:** links a new listing to one with the same title and location that came down in the last 31 days, and keeps the first posting date.
 - **SQLite file on Vercel Blob as the permanent record:** no database server or extra account. A simulated year (534,852 checks, 17,256 jobs) is 20 MB, and adding a day's data takes about 0.4 seconds.
-- **Repeatable saves:** each save reads finished results, so running it twice changes nothing and one missed save loses no checks. An ETag check stops two saves from overwriting each other.
+- **Repeatable saves:** each save reads finished results, so running it twice changes nothing and the next save picks up what a missed one left. An ETag check stops two saves from overwriting each other.
+- **Same-day first check for new companies:** the last scan of the day downloads the YC directory again and checks any hiring company without a good check. Before this, a new company waited up to a day for its own hour.

@@ -1,9 +1,9 @@
 import { scan } from "../../lib/tracking.js";
 import { saveLedger } from "../../lib/ledger.js";
 
-// With the 13 UTC refresh, these two light hours save the permanent record three times a day.
-// Each company is checked once a day, so one missed save never loses a check.
-const saves = new Set([9, 21]);
+// With the 13 UTC refresh, these two hours save the permanent record three times a day.
+// The last one runs after new companies get their first check.
+const saves = new Set([9, 23]);
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (
