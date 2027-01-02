@@ -11,6 +11,7 @@
     "build": "node scripts/assemble.mjs && bash scripts/build.sh",
     "test": "node scripts/assemble.mjs && node scripts/check.mjs && node scripts/tracking-test.mjs && node scripts/history-test.mjs && node scripts/ledger-test.mjs",
     "validate": "node scripts/validate-artifact.mjs",
+    "db": "node --disable-warning=ExperimentalWarning scripts/db.mjs",
     "share": "node scripts/assemble.mjs && node scripts/share.mjs",
     "start": "node scripts/assemble.mjs && node scripts/serve.mjs"
   },

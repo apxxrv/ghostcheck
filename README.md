@@ -54,6 +54,7 @@ Then open <http://127.0.0.1:4173>. Set `PORT` to use a different port.
 | `node scripts/freshness.mjs` | Checks that the live site is still getting new job data |
 | `npm run build` | Generates `static/index.html` and the Worker in `dist/` |
 | `npm run share` | Redraws the link preview card and the animation from live data. Needs Google Chrome and ffmpeg |
+| `npm run db` | Lists the local data reports. `npm run db "select ..."` runs any query. Data lives in `data/ghostcheck.db` and syncs on its own when it is over a day old. `npm run db sync` forces it |
 | `npm run validate` | Confirms the built Worker is valid. Run it after a build |
 
 ### Hosting

@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { roughDays } from "../worker/index.js";
 
 process.chdir(join(import.meta.dirname, ".."));
-const site = "will-they-ghost-you.vercel.app";
+const site = "willtheyghostyou.vercel.app";
 const chromePath = process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const stillsOnly = process.argv[2];
 const temp = mkdtempSync(join(tmpdir(), "share-"));
