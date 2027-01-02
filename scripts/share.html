@@ -35,6 +35,10 @@ h1 em { font: italic 400 1.12em/0.9 Garamond; letter-spacing: -0.03em; color: #d
 .card .age, .card .note { display: none; }
 .card .brand { left: 60px; top: 56px; font-size: 34px; gap: 14px; }
 .card .brand svg { width: 44px; height: 44px; }
+.link { position: absolute; left: 60px; top: 478px; }
+.link p { font-size: 29px; letter-spacing: -0.02em; color: #d9c8ff; }
+.link b { display: inline-block; margin-top: 16px; padding: 14px 26px 16px; border-radius: 99px; background: #fff; color: #5a34c8; font-size: 31px; letter-spacing: -0.03em; }
+.post .link { display: none; }
 </style>
 <body>
 <script>
@@ -55,6 +59,7 @@ window.build = async ({ kind, companies, headline, result, site }) => {
   document.body.innerHTML =
     `<h1 id="ask">${headline}</h1><h1 id="answer">${result}</h1>` +
     `<div class="brand">${face}<span>${kind === "card" ? "Will They Ghost You?" : site}</span></div>` +
+    `<div class="link"><p>Check before you apply</p><b>${site}</b></div>` +
     `<div class="note">Time since their last job post on YC</div>` +
     `<div class="grid">${companies.map((c) => `<div class="cell"><div class="tile"><img src="${c.logo}"></div><div class="ghost">${face}</div><div class="age"></div></div>`).join("")}</div>`;
   tiles = [...document.querySelectorAll(".cell")].map((cell, i) => ({
